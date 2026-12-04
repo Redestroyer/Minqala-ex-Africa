@@ -46,11 +46,19 @@ export function About(): ReactNode {
   )
 }
 
+export interface GameOptions {
+  title: ReactNode;
+  region: ReactNode;
+  description: ReactNode;
+  cta: ReactNode;
+  className: string;
+  onClick(): void;
+}
+
 export type MenuProps = {
-  setMancala(): void;
-  setOware(): void;
+  games: GameOptions[];
 };
-export function Menu({ setMancala, setOware }: MenuProps): ReactNode {
+export function Menu({ games }: MenuProps): ReactNode {
   return (
     <div className="menu-container">
       <div className="menu-header">
@@ -65,22 +73,17 @@ export function Menu({ setMancala, setOware }: MenuProps): ReactNode {
           estratégias e encantamentos.
         </p>
 
-        <div className="menu-divider"></div>
+        <div className="menu-divider" />
       
         <div className="menu-options">
-          <button className="menu-button kalah-btn" onClick={setMancala}>
-            <span className="btn-title">Kalah</span>
-            <small className="btn-region">Variante Ocidental</small>
-            <p className="btn-description">Estratégia focada em turnos extras e capturas diretas. Perfeito para iniciantes que querem aprender os fundamentos.</p>
-            <span className="btn-cta">Jogar Kalah →</span>
-          </button>
-          
-          <button className="menu-button oware-btn" onClick={setOware}>
-            <span className="btn-title">Oware</span>
-            <small className="btn-region">Variante Africana Tradicional</small>
-            <p className="btn-description">Captura em cascata com profundo cálculo estratégico. Desafie sua mente com jogadas complexas e antecipação.</p>
-            <span className="btn-cta">Desafiar Oware →</span>
-          </button>
+          {games.map(({ title, region, description, cta, className, onClick }) => (
+            <button type="button" className={`menu-button ${className}`} onClick={onClick}>
+              <span className="btn-title" children={title} />
+              <small className="btn-region" children={region}/>
+              <p className="btn-description" children={description} />
+              <span className="btn-cta" children={cta} />
+            </button>
+          ))}
         </div>
 
         <About />
@@ -94,9 +97,28 @@ export default function App(): ReactNode {
   const setMancala = () => setActiveGame(Game.Mancala);
   const setOware = () => setActiveGame(Game.Oware);
 
+  const games: GameOptions[] = [
+    {
+      title: "Kalah",
+      region: "Variante Ocidental",
+      description: "Estratégia focada em turnos extras e capturas diretas. Perfeito para iniciantes que querem aprender os fundamentos.",
+      cta: "Jogar Kalah →",
+      className: "kalah-btn",
+      onClick: setMancala
+    },
+    {
+      title: "Oware",
+      region: "Variante Africana Tradicional",
+      description: "Captura em cascata com profundo cálculo estratégico. Desafie sua mente com jogadas complexas e antecipação.",
+      cta: "Desafiar Oware →",
+      className: "oware-btn",
+      onClick: setOware
+    }
+  ];
+
   return (
     <div className="app-shell">
-      {!activeGame ? (<Menu setMancala={setMancala} setOware={setOware} />) : (
+      {!activeGame ? (<Menu games={games} />) : (
         <div className="game-wrapper">
           <button className="back-button" onClick={() => setActiveGame(null)}>
             ← Voltar ao Menu

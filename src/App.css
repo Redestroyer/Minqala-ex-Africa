@@ -182,6 +182,8 @@
   color: rgba(179, 90, 56, 0.9);
   margin-top: 12px;
   transition: all 0.3s ease;
+  position: absolute;
+  bottom: 1rem;
 }
 
 .menu-button:hover .btn-cta {
