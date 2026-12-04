@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import MancalaGame from './MancalaGame';
 import OwareGame from './Oware'; 
+// @ts-ignore
 import './App.css';
 
-const App = () => {
-  const [activeGame, setActiveGame] = useState(null);
+enum Game {
+  Mancala = "mancala",
+  Oware = "oware"
+};
+export default function App() {
+  const [activeGame, setActiveGame] = useState<Game | null>(null);
   const [showAbout, setShowAbout] = useState(false);
 
   return (
@@ -26,14 +31,14 @@ const App = () => {
             <div className="menu-divider"></div>
           
             <div className="menu-options">
-              <button className="menu-button kalah-btn" onClick={() => setActiveGame('mancala')}>
+              <button className="menu-button kalah-btn" onClick={() => setActiveGame(Game.Mancala)}>
                 <span className="btn-title">Kalah</span>
                 <small className="btn-region">Variante Ocidental</small>
                 <p className="btn-description">Estratégia focada em turnos extras e capturas diretas. Perfeito para iniciantes que querem aprender os fundamentos.</p>
                 <span className="btn-cta">Jogar Kalah →</span>
               </button>
               
-              <button className="menu-button oware-btn" onClick={() => setActiveGame('oware')}>
+              <button className="menu-button oware-btn" onClick={() => setActiveGame(Game.Oware)}>
                 <span className="btn-title">Oware</span>
                 <small className="btn-region">Variante Africana Tradicional</small>
                 <p className="btn-description">Captura em cascata com profundo cálculo estratégico. Desafie sua mente com jogadas complexas e antecipação.</p>
@@ -83,5 +88,3 @@ const App = () => {
     </div>
   );
 };
-
-export default App;

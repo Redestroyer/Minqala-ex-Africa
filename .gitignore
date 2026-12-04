@@ -4,6 +4,7 @@ node_modules/
 # Build/Produção (Arquivos gerados automaticamente)
 dist/
 build/
+.vite/
 
 # Logs e erros
 npm-debug.log*

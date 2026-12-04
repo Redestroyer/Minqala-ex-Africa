@@ -1,12 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'bun:test';
 import {
   INITIAL_BOARD,
   player1Pits,
   player2Pits,
   player1Mancala,
   player2Mancala,
-} from '../hooks/useGameEngine';
-import { simulateSowing, wouldFeedOpponent } from '../Oware';
+  type BoardState,
+  type PlayerIndex,
+} from '@/hooks/useGameEngine';
+import { simulateSowing, wouldFeedOpponent } from '@/Oware';
 
 describe('useGameEngine Constants & Setup', () => {
   it('inicializa o tabuleiro com 4 sementes por casa e 0 nos armazéns', () => {
@@ -24,7 +26,7 @@ describe('useGameEngine Constants & Setup', () => {
 
 describe('Oware — Semeadura e Regras de 12+ Sementes', () => {
   it('semeia corretamente pulando ambos os armazéns (índices 6 e 13)', () => {
-    const board = Array(14).fill(0);
+    const board = Array<number>(14).fill(0);
     board[5] = 4;
 
     const result = simulateSowing(board, 5);
@@ -48,7 +50,7 @@ describe('Oware — Semeadura e Regras de 12+ Sementes', () => {
     expect(result[13]).toBe(0);
 
     const playablePits = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12];
-    const totalDistributed = playablePits.reduce((sum, i) => sum + result[i], 0);
+    const totalDistributed = playablePits.reduce((sum, i) => sum + result[i]!, 0);
     expect(totalDistributed).toBe(12);
     playablePits.forEach((i) => {
       expect(result[i]).toBeGreaterThanOrEqual(1);
@@ -68,9 +70,9 @@ describe('Oware — Regra de Alimentação (Feed Rule)', () => {
 });
 
 describe('Oware — Lógica de Captura e Grand Slam', () => {
-  function executeOwareCapture(board, lastIndex, player) {
+  function executeOwareCapture(board: BoardState, lastIndex: number, player: PlayerIndex) {
     const nextBoard = [...board];
-    const isOpponentPit = (p, idx) => (p === 1 ? player2Pits.includes(idx) : player1Pits.includes(idx));
+    const isOpponentPit = (p: PlayerIndex, idx: number) => (p === 1 ? player2Pits.includes(idx) : player1Pits.includes(idx));
     const opponentPits = player === 1 ? player2Pits : player1Pits;
 
     let checkIdx = lastIndex;
@@ -78,12 +80,12 @@ describe('Oware — Lógica de Captura e Grand Slam', () => {
     const capturedPits = [];
 
     while (isOpponentPit(player, checkIdx) && (nextBoard[checkIdx] === 2 || nextBoard[checkIdx] === 3)) {
-      capturedTotal += nextBoard[checkIdx];
-      capturedPits.push({ index: checkIdx, count: nextBoard[checkIdx] });
+      capturedTotal += nextBoard[checkIdx]!;
+      capturedPits.push({ index: checkIdx, count: nextBoard[checkIdx]! });
       nextBoard[checkIdx] = 0;
 
       checkIdx = (checkIdx - 1 + 14) % 14;
-      if (checkIdx === 6 || checkIdx === 13) {
+      if (checkIdx == 6 || checkIdx == 13) {
         checkIdx = (checkIdx - 1 + 14) % 14;
       }
     }
@@ -132,14 +134,14 @@ describe('Oware — Lógica de Captura e Grand Slam', () => {
 describe('Kalah — Regras de Captura e Mancalas', () => {
   it('distribui sementes pulando o Mancala adversário', () => {
     const board = [...INITIAL_BOARD];
-    let stones = board[5];
+    let stones = board[5]!;
     board[5] = 0;
     let currentIndex = 5;
 
     while (stones > 0) {
       currentIndex = (currentIndex + 1) % 14;
       if (currentIndex === player2Mancala) continue;
-      board[currentIndex] += 1;
+      board[currentIndex]! += 1;
       stones -= 1;
     }
 

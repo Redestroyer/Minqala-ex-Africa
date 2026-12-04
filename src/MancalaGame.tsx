@@ -1,7 +1,7 @@
-import React from 'react';
-import { useGameEngine, player2Mancala, player1Mancala } from './hooks/useGameEngine';
-import StartupScreen from './components/StartupScreen';
-import GameBoard from './components/GameBoard';
+import useGameEngine, { player2Mancala, player1Mancala } from '@/hooks/useGameEngine';
+import StartupScreen from '@/components/StartupScreen';
+import GameBoard from '@/components/GameBoard';
+// @ts-ignore
 import './MancalaGame.css';
 
 const RULES = [
@@ -12,7 +12,7 @@ const RULES = [
   'O jogo termina quando um lado fica sem sementes e o outro coleta o restante.',
 ];
 
-const MancalaGame = () => {
+export default function MancalaGame() {
   const {
     board,
     setBoard,
@@ -35,15 +35,15 @@ const MancalaGame = () => {
     handleInputChange,
     startGame,
     gameStatus,
-  } = useGameEngine('Insira os nomes e comece a partida.');
+  } = useGameEngine({});
 
-  const handlePitClick = (index) => {
+  function handlePitClick(index: number) {
     if (gameOver) return;
     if (!isOwnPit(currentPlayer, index)) return;
     if (board[index] === 0) return;
 
     const nextBoard = [...board];
-    let stones = nextBoard[index];
+    let stones = nextBoard[index]!;
     nextBoard[index] = 0;
     let currentIndex = index;
 
@@ -52,48 +52,47 @@ const MancalaGame = () => {
       currentIndex = (currentIndex + 1) % 14;
       if (currentPlayer === 1 && currentIndex === player2Mancala) continue;
       if (currentPlayer === 2 && currentIndex === player1Mancala) continue;
-      nextBoard[currentIndex] += 1;
+      nextBoard[currentIndex]! += 1;
       stones -= 1;
     }
 
     const lastIndex = currentIndex;
     const ownMancala = getMancalaForPlayer(currentPlayer);
-    const opponentPlayer = currentPlayer === 1 ? 2 : 1;
-    const selectedPitLabel = currentPlayer === 1 ? `P1-${index + 1}` : `P2-${index - 6}`;
-    let moveMessage = `${currentPlayerName} semeou ${board[index]} sementes de ${selectedPitLabel}.`;
-    let captureMessage = '';
+    const opponentPlayer = currentPlayer == 1 ? 2 : 1;
+    const selectedPitLabel = currentPlayer == 1 ? `P1-${index + 1}` : `P2-${index - 6}`;
+    let moveMessage = [`${currentPlayerName} semeou ${board[index]} sementes de ${selectedPitLabel}.`];
+    // let captureMessage = '';
 
     // Captura: se a última semente cair em uma casa vazia do jogador atual e houver sementes na casa oposta,
     // leva a semente depositada mais todas as sementes da casa oposta.
     const oppositeIndex = 12 - lastIndex;
-    const oppositeSeeds = nextBoard[oppositeIndex];
+    const oppositeSeeds = nextBoard[oppositeIndex]!;
     const isCaptureMove =
       isOwnPit(currentPlayer, lastIndex) &&
-      nextBoard[lastIndex] === 1 &&
+      nextBoard[lastIndex] == 1 &&
       oppositeSeeds > 0;
 
     if (isCaptureMove) {
       const capturedTotal = oppositeSeeds + 1;
-      nextBoard[ownMancala] += capturedTotal;
+      nextBoard[ownMancala]! += capturedTotal;
       nextBoard[lastIndex] = 0;
       nextBoard[oppositeIndex] = 0;
-      captureMessage = ` Captura! Última semente caiu em casa vazia do seu lado e capturou ${oppositeSeeds} semente(s) da casa oposta. ${capturedTotal} sementes foram movidas para o seu Mancala.`;
-      moveMessage += captureMessage;
+      moveMessage.push(`Captura! Última semente caiu em casa vazia do seu lado e capturou ${oppositeSeeds} semente(s) da casa oposta. ${capturedTotal} sementes foram movidas para o seu Mancala.`);
     }
 
     const hadExtraTurn = lastIndex === ownMancala;
     const nextPlayer = hadExtraTurn ? currentPlayer : opponentPlayer;
     if (hadExtraTurn) {
-      moveMessage += ` Última semente caiu no Mancala de ${currentPlayerName}, você ganha jogada extra.`;
+      moveMessage.push(`Última semente caiu no Mancala de ${currentPlayerName}, você ganha jogada extra.`);
     } else {
-      moveMessage += ` Próximo jogador: ${playerNames[`player${nextPlayer}`]}.`;
+      moveMessage.push(`Próximo jogador: ${playerNames[`player${nextPlayer}`]}.`);
     }
 
     setBoard(nextBoard);
     setLastMove({ index: lastIndex, capture: isCaptureMove, extraTurn: hadExtraTurn });
     if (!checkEndGame(nextBoard)) {
       setCurrentPlayer(nextPlayer);
-      setInfoMessage(moveMessage);
+      setInfoMessage(moveMessage.join(" "));
     }
   };
 
@@ -141,5 +140,3 @@ const MancalaGame = () => {
     </div>
   );
 };
-
-export default MancalaGame;

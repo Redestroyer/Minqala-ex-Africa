@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo } from 'react';
-import { useGameEngine, player1Pits, player2Pits } from './hooks/useGameEngine';
-import StartupScreen from './components/StartupScreen';
-import GameBoard from './components/GameBoard';
+import { useEffect } from 'react';
+import useGameEngine, { player1Pits, player2Pits, type BoardState, type PlayerIndex } from '@/hooks/useGameEngine';
+import StartupScreen from '@/components/StartupScreen';
+import GameBoard from '@/components/GameBoard';
+// @ts-ignore
 import './MancalaGame.css';
 
 const RULES = [
@@ -24,16 +25,16 @@ const RULES = [
  * Simula a semeadura de uma casa e retorna o tabuleiro resultante.
  * Pula os dois armazéns (índices 6 e 13) e a casa de origem (regra de 12+ sementes), sem modificar o board original.
  */
-export const simulateSowing = (board, pitIndex) => {
+export function simulateSowing(board: BoardState, pitIndex: number): BoardState {
   const nextBoard = [...board];
-  let stones = nextBoard[pitIndex];
+  let stones = nextBoard[pitIndex]!;
   nextBoard[pitIndex] = 0;
   let currentIndex = pitIndex;
   while (stones > 0) {
     currentIndex = (currentIndex + 1) % 14;
-    if (currentIndex === 6 || currentIndex === 13) continue;
-    if (currentIndex === pitIndex) continue; // Pula a casa de origem no Oware
-    nextBoard[currentIndex] += 1;
+    if (currentIndex == 6 || currentIndex == 13) continue;
+    if (currentIndex == pitIndex) continue; // Pula a casa de origem no Oware
+    nextBoard[currentIndex]! += 1;
     stones -= 1;
   }
   return nextBoard;
@@ -42,10 +43,10 @@ export const simulateSowing = (board, pitIndex) => {
 /**
  * Verifica se semear a partir de pitIndex dá ao menos uma semente ao adversário.
  */
-export const wouldFeedOpponent = (board, pitIndex, player) => {
+export function wouldFeedOpponent(board: BoardState, pitIndex: number, player: PlayerIndex) {
   const opponentPits = player === 1 ? player2Pits : player1Pits;
   const simBoard = simulateSowing(board, pitIndex);
-  return opponentPits.some((i) => simBoard[i] > 0);
+  return opponentPits.some((i) => simBoard[i]! > 0);
 };
 
 // ---------------------------------------------------------------------------
@@ -73,9 +74,9 @@ const OwareGame = () => {
     handleInputChange,
     startGame,
     gameStatus,
-  } = useGameEngine('Insira os nomes e comece a partida.');
+  } = useGameEngine({});
 
-  const isOpponentPit = (player, index) => {
+  function isOpponentPit(player: PlayerIndex, index: number) {
     return player === 1 ? player2Pits.includes(index) : player1Pits.includes(index);
   };
 
@@ -84,14 +85,15 @@ const OwareGame = () => {
   // Quando o adversário não tem sementes, apenas cavidades que alimentam
   // o adversário são permitidas.
   // ---------------------------------------------------------------------------
-  const validPitsSet = useMemo(() => {
+  const validPitsSet: Set<number> | null = (() => {
     if (gameOver || !started) return null;
 
-    const myOwnPits = currentPlayer === 1 ? player1Pits : player2Pits;
-    const myOpponentPits = currentPlayer === 1 ? player2Pits : player1Pits;
+    const [myOwnPits, myOpponentPits] = currentPlayer == 1
+      ? [player1Pits, player2Pits]
+      : [player2Pits, player1Pits];
 
     const opponentIsEmpty = myOpponentPits.every((i) => board[i] === 0);
-    const activePits = myOwnPits.filter((i) => board[i] > 0);
+    const activePits = myOwnPits.filter((i) => board[i]! > 0);
 
     if (!opponentIsEmpty) {
       // Regra normal: qualquer casa com sementes é válida.
@@ -101,7 +103,7 @@ const OwareGame = () => {
     // Adversário sem sementes: restringir a apenas casas que o alimentam.
     const feedingPits = activePits.filter((i) => wouldFeedOpponent(board, i, currentPlayer));
     return new Set(feedingPits); // Set vazio = nenhuma jogada possível (tratado no useEffect)
-  }, [board, currentPlayer, gameOver, started]);
+  })()
 
   // ---------------------------------------------------------------------------
   // Auto-fim: se o adversário não tem sementes e nenhuma casa pode alimentá-lo,
@@ -116,7 +118,7 @@ const OwareGame = () => {
     const opponentIsEmpty = myOpponentPits.every((i) => board[i] === 0);
     if (!opponentIsEmpty) return;
 
-    const activePits = myOwnPits.filter((i) => board[i] > 0);
+    const activePits = myOwnPits.filter((i) => board[i]! > 0);
     const canFeed = activePits.some((i) => wouldFeedOpponent(board, i, currentPlayer));
 
     if (!canFeed) {
@@ -128,15 +130,16 @@ const OwareGame = () => {
 
   // ---------------------------------------------------------------------------
 
-  const handlePitClick = (index) => {
+  function handlePitClick(index: number) {
     if (gameOver) return;
     if (!isOwnPit(currentPlayer, index)) return;
     if (board[index] === 0) return;
     // Feed Rule: bloqueia a jogada se não estiver no conjunto de jogadas válidas.
-    if (validPitsSet !== null && !validPitsSet.has(index)) return;
+    const validPits = validPitsSet;
+    if (validPits != null && !validPits.has(index)) return;
 
     const nextBoard = [...board];
-    let stones = nextBoard[index];
+    let stones = nextBoard[index]!;
     nextBoard[index] = 0;
     let currentIndex = index;
 
@@ -145,31 +148,30 @@ const OwareGame = () => {
       currentIndex = (currentIndex + 1) % 14;
       if (currentIndex === 6 || currentIndex === 13) continue;
       if (currentIndex === index) continue; // Pula a casa de origem no Oware
-      nextBoard[currentIndex] += 1;
+      nextBoard[currentIndex]! += 1;
       stones -= 1;
     }
 
     const lastIndex = currentIndex;
     const ownMancala = getMancalaForPlayer(currentPlayer);
-    const opponentPlayer = currentPlayer === 1 ? 2 : 1;
-    const opponentPits = currentPlayer === 1 ? player2Pits : player1Pits;
-    const selectedPitLabel = currentPlayer === 1 ? `P1-${index + 1}` : `P2-${index - 6}`;
-    let moveMessage = `${currentPlayerName} semeou ${board[index]} sementes de ${selectedPitLabel}.`;
-    let captureMessage = '';
+    const opponentPlayer = currentPlayer == 1 ? 2 : 1;
+    const opponentPits = currentPlayer == 1 ? player2Pits : player1Pits;
+    const selectedPitLabel = currentPlayer == 1 ? `P1-${index + 1}` : `P2-${index - 6}`;
+    const moveMessage = [`${currentPlayerName} semeou ${board[index]} sementes de ${selectedPitLabel}.`];
 
     // LÓGICA DO OWARE: Captura se cair em casa adversária e a deixar com 2 ou 3 sementes (Efeito Cascata)
     let checkIdx = lastIndex;
     let capturedTotal = 0;
     const capturedPits = [];
 
-    while (isOpponentPit(currentPlayer, checkIdx) && (nextBoard[checkIdx] === 2 || nextBoard[checkIdx] === 3)) {
-      capturedTotal += nextBoard[checkIdx];
-      capturedPits.push({ index: checkIdx, count: nextBoard[checkIdx] });
+    while (isOpponentPit(currentPlayer, checkIdx) && (nextBoard[checkIdx]! == 2 || nextBoard[checkIdx]! == 3)) {
+      capturedTotal += nextBoard[checkIdx]!;
+      capturedPits.push({ index: checkIdx, count: nextBoard[checkIdx]! });
       nextBoard[checkIdx] = 0;
 
       // Retrocede uma casa para continuar verificando a cascata, pulando os Armazéns
       checkIdx = (checkIdx - 1 + 14) % 14;
-      if (checkIdx === 6 || checkIdx === 13) {
+      if (checkIdx == 6 || checkIdx == 13) {
         checkIdx = (checkIdx - 1 + 14) % 14;
       }
     }
@@ -182,22 +184,21 @@ const OwareGame = () => {
         nextBoard[pIdx] = count;
       });
       capturedTotal = 0;
-      moveMessage += ' Captura anulada! No Oware é proibido capturar todas as sementes do adversário (Grand Slam). As sementes permanecem no tabuleiro.';
+      moveMessage.push('Captura anulada! No Oware é proibido capturar todas as sementes do adversário (Grand Slam). As sementes permanecem no tabuleiro.');
     } else if (capturedTotal > 0) {
-      nextBoard[ownMancala] += capturedTotal;
-      captureMessage = ` Grande jogada! Captura em cascata rendeu ${capturedTotal} sementes para o armazém de ${currentPlayerName}.`;
-      moveMessage += captureMessage;
+      nextBoard[ownMancala]! += capturedTotal;
+      moveMessage.push(`Grande jogada! Captura em cascata rendeu ${capturedTotal} sementes para o armazém de ${currentPlayerName}.`);
     }
 
     // LÓGICA DO OWARE: Nunca há turno extra. O turno sempre passa.
     const nextPlayer = opponentPlayer;
-    moveMessage += ` Próximo jogador: ${playerNames[`player${nextPlayer}`]}.`;
+    moveMessage.push(`Próximo jogador: ${playerNames[`player${nextPlayer}`]}.`);
 
     setBoard(nextBoard);
     setLastMove({ index: lastIndex, capture: capturedTotal > 0, extraTurn: false });
     if (!checkEndGame(nextBoard, { winThreshold: 25 })) {
       setCurrentPlayer(nextPlayer);
-      setInfoMessage(moveMessage);
+      setInfoMessage(moveMessage.join(" "));
     }
   };
 

@@ -1,7 +1,23 @@
-import React from 'react';
-import { player1Pits, player2Pits, player1Mancala, player2Mancala } from '../hooks/useGameEngine';
+import { player1Pits, player2Pits, player1Mancala, player2Mancala, type BoardState, type PlayerIndex, type MoveInfo } from '@/hooks/useGameEngine';
+import type { ReactNode } from 'react';
 
-const GameBoard = ({
+export type GameBoardProps = {
+  board: BoardState;
+  currentPlayer: PlayerIndex;
+  playerNames: Record<`player${PlayerIndex}`, string>;
+  gameOver: boolean;
+  lastMove: MoveInfo;
+  gameStatus: string | (() => string);
+  infoMessage: string;
+  isOwnPit(player: PlayerIndex, index: number): boolean;
+  handlePitClick(index: number): void;
+  showHelp(): void;
+  goToStart(): void;
+  resetGame(): void
+  resetLabel: ReactNode;
+  validPitsSet?: Set<number> | null;
+};
+export default function GameBoard({
   board,
   currentPlayer,
   playerNames,
@@ -17,14 +33,14 @@ const GameBoard = ({
   resetLabel = 'Reiniciar jogo',
   // validPitsSet: Set opcional — quando fornecido, restringe quais casas do jogador atual são clicáveis.
   // Usado pelo Oware para impor a regra de alimentação obrigatória.
-  validPitsSet = null,
-}) => {
+  validPitsSet,
+}: GameBoardProps) {
   return (
     <>
       <div className="status-box" role="status">
         <div>
           <span className="status-label">Status:</span>
-          <span className="status-text">{gameStatus}</span>
+          <span className="status-text">{typeof gameStatus == "function" ? gameStatus() : gameStatus}</span>
         </div>
         <div className="info-box" aria-live="polite">
           {infoMessage}
@@ -47,7 +63,7 @@ const GameBoard = ({
                   gameOver ||
                   !isOwnPit(currentPlayer, index) ||
                   board[index] === 0 ||
-                  (validPitsSet !== null && !validPitsSet.has(index));
+                  (validPitsSet != undefined && !validPitsSet.has(index));
                 const isLast = lastMove.index === index;
                 return (
                   <button
@@ -71,7 +87,7 @@ const GameBoard = ({
                   gameOver ||
                   !isOwnPit(currentPlayer, index) ||
                   board[index] === 0 ||
-                  (validPitsSet !== null && !validPitsSet.has(index));
+                  (validPitsSet != undefined && !validPitsSet.has(index));
                 const isLast = lastMove.index === index;
                 return (
                   <button
@@ -126,5 +142,3 @@ const GameBoard = ({
     </>
   );
 };
-
-export default GameBoard;

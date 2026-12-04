@@ -1,6 +1,17 @@
-import React from 'react';
+import type { SubmitEvent } from "react";
+import type { PlayerIndex } from "@/hooks/useGameEngine";
 
-const StartupScreen = ({
+export type StartupScreenProps = {
+  title: string;
+  subtitle: string;
+  rules: string[];
+  playerInputs: Record<`player${PlayerIndex}`, string>;
+  handleInputChange: (field: `player${PlayerIndex}`, value: string) => void;
+  startGame: () => void;
+  idPrefix: string
+}
+
+export default function StartupScreen({
   title,
   subtitle,
   rules,
@@ -8,14 +19,14 @@ const StartupScreen = ({
   handleInputChange,
   startGame,
   idPrefix,
-}) => {
+}: StartupScreenProps) {
   const p1Id = `${idPrefix}-player1`;
   const p2Id = `${idPrefix}-player2`;
 
-  const handleSubmit = (e) => {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     startGame();
-  };
+  }
 
   return (
     <div className="startup-screen">
@@ -60,5 +71,3 @@ const StartupScreen = ({
     </div>
   );
 };
-
-export default StartupScreen;
