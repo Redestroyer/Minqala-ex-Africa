@@ -5,8 +5,6 @@ import {
   player2Pits,
   player1Mancala,
   player2Mancala,
-  type BoardState,
-  type PlayerIndex,
 } from '@/hooks/useGameEngine';
 import { simulateSowing, wouldFeedOpponent, executeOwareCapture } from '@/Oware';
 
