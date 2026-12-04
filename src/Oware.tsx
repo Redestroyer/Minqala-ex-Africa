@@ -49,6 +49,47 @@ export function wouldFeedOpponent(board: BoardState, pitIndex: number, player: P
   return opponentPits.some((i) => simBoard[i]! > 0);
 };
 
+function isOpponentPit(player: PlayerIndex, index: number) {
+  return player === 1 ? player2Pits.includes(index) : player1Pits.includes(index);
+};
+
+export function executeOwareCapture(board: BoardState, lastIndex: number, player: PlayerIndex): {
+  nextBoard: BoardState;
+  capturedTotal: number;
+  grandSlamCancelled: boolean;
+} {
+  // LÓGICA DO OWARE: Captura se cair em casa adversária e a deixar com 2 ou 3 sementes (Efeito Cascata)
+  const nextBoard = [...board];
+  const opponentPits = player == 1 ? player2Pits : player1Pits;
+
+  let checkIdx = lastIndex;
+  let capturedTotal = 0;
+  const capturedPits = [];
+
+  while (isOpponentPit(player, checkIdx) && (nextBoard[checkIdx] == 2 || nextBoard[checkIdx] == 3)) {
+    capturedTotal += nextBoard[checkIdx]!;
+    capturedPits.push({ index: checkIdx, count: nextBoard[checkIdx]! });
+    nextBoard[checkIdx] = 0;
+
+    checkIdx = (checkIdx - 1 + 14) % 14;
+    if (checkIdx == 6 || checkIdx == 13) {
+      checkIdx = (checkIdx - 1 + 14) % 14;
+    }
+  }
+
+  // Regra do Grand Slam: se a captura zerar todas as casas do adversário, a captura é proibida/anulada!
+  const wouldLeaveOpponentEmpty = opponentPits.every((i) => nextBoard[i] == 0);
+  if (capturedTotal > 0 && wouldLeaveOpponentEmpty) {
+    // Reverte as sementes capturadas para suas casas originais.
+    capturedPits.forEach(({ index: pIdx, count }) => {
+      nextBoard[pIdx] = count;
+    });
+    return { nextBoard, capturedTotal: 0, grandSlamCancelled: true };
+  }
+
+  return { nextBoard, capturedTotal, grandSlamCancelled: false };
+}
+
 // ---------------------------------------------------------------------------
 
 const OwareGame = () => {
@@ -76,10 +117,6 @@ const OwareGame = () => {
     gameStatus,
   } = useGameEngine({});
 
-  function isOpponentPit(player: PlayerIndex, index: number) {
-    return player === 1 ? player2Pits.includes(index) : player1Pits.includes(index);
-  };
-
   // ---------------------------------------------------------------------------
   // Feed Rule: calcula quais casas são válidas para o turno atual.
   // Quando o adversário não tem sementes, apenas cavidades que alimentam
@@ -92,7 +129,7 @@ const OwareGame = () => {
       ? [player1Pits, player2Pits]
       : [player2Pits, player1Pits];
 
-    const opponentIsEmpty = myOpponentPits.every((i) => board[i] === 0);
+    const opponentIsEmpty = myOpponentPits.every((i) => board[i] == 0);
     const activePits = myOwnPits.filter((i) => board[i]! > 0);
 
     if (!opponentIsEmpty) {
@@ -112,10 +149,10 @@ const OwareGame = () => {
   useEffect(() => {
     if (!started || gameOver) return;
 
-    const myOwnPits = currentPlayer === 1 ? player1Pits : player2Pits;
-    const myOpponentPits = currentPlayer === 1 ? player2Pits : player1Pits;
+    const myOwnPits = currentPlayer == 1 ? player1Pits : player2Pits;
+    const myOpponentPits = currentPlayer == 1 ? player2Pits : player1Pits;
 
-    const opponentIsEmpty = myOpponentPits.every((i) => board[i] === 0);
+    const opponentIsEmpty = myOpponentPits.every((i) => board[i] == 0);
     if (!opponentIsEmpty) return;
 
     const activePits = myOwnPits.filter((i) => board[i]! > 0);
@@ -138,7 +175,7 @@ const OwareGame = () => {
     const validPits = validPitsSet;
     if (validPits != null && !validPits.has(index)) return;
 
-    const nextBoard = [...board];
+    let nextBoard = [...board];
     let stones = nextBoard[index]!;
     nextBoard[index] = 0;
     let currentIndex = index;
@@ -155,35 +192,12 @@ const OwareGame = () => {
     const lastIndex = currentIndex;
     const ownMancala = getMancalaForPlayer(currentPlayer);
     const opponentPlayer = currentPlayer == 1 ? 2 : 1;
-    const opponentPits = currentPlayer == 1 ? player2Pits : player1Pits;
     const selectedPitLabel = currentPlayer == 1 ? `P1-${index + 1}` : `P2-${index - 6}`;
     const moveMessage = [`${currentPlayerName} semeou ${board[index]} sementes de ${selectedPitLabel}.`];
 
-    // LÓGICA DO OWARE: Captura se cair em casa adversária e a deixar com 2 ou 3 sementes (Efeito Cascata)
-    let checkIdx = lastIndex;
-    let capturedTotal = 0;
-    const capturedPits = [];
-
-    while (isOpponentPit(currentPlayer, checkIdx) && (nextBoard[checkIdx]! == 2 || nextBoard[checkIdx]! == 3)) {
-      capturedTotal += nextBoard[checkIdx]!;
-      capturedPits.push({ index: checkIdx, count: nextBoard[checkIdx]! });
-      nextBoard[checkIdx] = 0;
-
-      // Retrocede uma casa para continuar verificando a cascata, pulando os Armazéns
-      checkIdx = (checkIdx - 1 + 14) % 14;
-      if (checkIdx == 6 || checkIdx == 13) {
-        checkIdx = (checkIdx - 1 + 14) % 14;
-      }
-    }
-
-    // Regra do Grand Slam: se a captura zerar todas as casas do adversário, a captura é proibida/anulada!
-    const wouldLeaveOpponentEmpty = opponentPits.every((i) => nextBoard[i] === 0);
-    if (capturedTotal > 0 && wouldLeaveOpponentEmpty) {
-      // Reverte as sementes capturadas para suas casas originais
-      capturedPits.forEach(({ index: pIdx, count }) => {
-        nextBoard[pIdx] = count;
-      });
-      capturedTotal = 0;
+    const { nextBoard: _nextBoard, grandSlamCancelled, capturedTotal } = executeOwareCapture(nextBoard, lastIndex, currentPlayer);
+    nextBoard = _nextBoard;
+    if (grandSlamCancelled) {
       moveMessage.push('Captura anulada! No Oware é proibido capturar todas as sementes do adversário (Grand Slam). As sementes permanecem no tabuleiro.');
     } else if (capturedTotal > 0) {
       nextBoard[ownMancala]! += capturedTotal;

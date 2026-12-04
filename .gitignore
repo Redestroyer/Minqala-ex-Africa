@@ -18,3 +18,6 @@ yarn-error.log*
 # Arquivos do Sistema Operacional (Dica de Arch User)
 .DS_Store
 Thumbs.db
+
+# VSCode
+.vscode

@@ -8,7 +8,7 @@ import {
   type BoardState,
   type PlayerIndex,
 } from '@/hooks/useGameEngine';
-import { simulateSowing, wouldFeedOpponent } from '@/Oware';
+import { simulateSowing, wouldFeedOpponent, executeOwareCapture } from '@/Oware';
 
 describe('useGameEngine Constants & Setup', () => {
   it('inicializa o tabuleiro com 4 sementes por casa e 0 nos armazéns', () => {
@@ -70,37 +70,6 @@ describe('Oware — Regra de Alimentação (Feed Rule)', () => {
 });
 
 describe('Oware — Lógica de Captura e Grand Slam', () => {
-  function executeOwareCapture(board: BoardState, lastIndex: number, player: PlayerIndex) {
-    const nextBoard = [...board];
-    const isOpponentPit = (p: PlayerIndex, idx: number) => (p === 1 ? player2Pits.includes(idx) : player1Pits.includes(idx));
-    const opponentPits = player === 1 ? player2Pits : player1Pits;
-
-    let checkIdx = lastIndex;
-    let capturedTotal = 0;
-    const capturedPits = [];
-
-    while (isOpponentPit(player, checkIdx) && (nextBoard[checkIdx] === 2 || nextBoard[checkIdx] === 3)) {
-      capturedTotal += nextBoard[checkIdx]!;
-      capturedPits.push({ index: checkIdx, count: nextBoard[checkIdx]! });
-      nextBoard[checkIdx] = 0;
-
-      checkIdx = (checkIdx - 1 + 14) % 14;
-      if (checkIdx == 6 || checkIdx == 13) {
-        checkIdx = (checkIdx - 1 + 14) % 14;
-      }
-    }
-
-    const wouldLeaveOpponentEmpty = opponentPits.every((i) => nextBoard[i] === 0);
-    if (capturedTotal > 0 && wouldLeaveOpponentEmpty) {
-      capturedPits.forEach(({ index: pIdx, count }) => {
-        nextBoard[pIdx] = count;
-      });
-      return { nextBoard, capturedTotal: 0, grandSlamCancelled: true };
-    }
-
-    return { nextBoard, capturedTotal, grandSlamCancelled: false };
-  }
-
   it('executa captura normal e em cascata (2 ou 3 sementes em casas adversárias)', () => {
     const board = Array(14).fill(0);
     board[7] = 2;
