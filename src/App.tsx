@@ -46,6 +46,24 @@ export function About(): ReactNode {
   )
 }
 
+export interface OptionsProps {
+  games: GameOptions[]
+}
+export function Options({ games }: OptionsProps): ReactNode {
+  return (
+    <div className="menu-options">
+      {games.map(({ title, region, description, cta, className, onClick }) => (
+        <button type="button" className={`menu-button ${className}`} onClick={onClick}>
+          <span className="btn-title" children={title} />
+          <small className="btn-region" children={region}/>
+          <p className="btn-description" children={description} />
+          <span className="btn-cta" children={cta} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export interface GameOptions {
   title: ReactNode;
   region: ReactNode;
@@ -75,21 +93,22 @@ export function Menu({ games }: MenuProps): ReactNode {
 
         <div className="menu-divider" />
       
-        <div className="menu-options">
-          {games.map(({ title, region, description, cta, className, onClick }) => (
-            <button type="button" className={`menu-button ${className}`} onClick={onClick}>
-              <span className="btn-title" children={title} />
-              <small className="btn-region" children={region}/>
-              <p className="btn-description" children={description} />
-              <span className="btn-cta" children={cta} />
-            </button>
-          ))}
-        </div>
+        <Options games={games} />
 
         <About />
       </div>
     </div>
   );
+}
+
+export type GameViews = Record<Game, ReactNode | (() => ReactNode)>;
+export interface GameViewOptions {
+  games: GameViews;
+  selectedGame: Game
+}
+export function GameView({ games, selectedGame }: GameViewOptions): ReactNode {
+  const game = games[selectedGame];
+  return typeof game == "function" ? game() : game;
 }
 
 export default function App(): ReactNode {
@@ -115,6 +134,10 @@ export default function App(): ReactNode {
       onClick: setOware
     }
   ];
+  const gameViews: GameViews = {
+    [Game.Mancala]: MancalaGame,
+    [Game.Oware]: OwareGame
+  };
 
   return (
     <div className="app-shell">
@@ -124,8 +147,7 @@ export default function App(): ReactNode {
             ← Voltar ao Menu
           </button>
           
-          {activeGame == Game.Mancala && <MancalaGame />}
-          {activeGame == Game.Oware && <OwareGame />}
+          <GameView selectedGame={activeGame} games={gameViews} />
         </div>
       )}
     </div>
