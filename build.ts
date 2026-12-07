@@ -4,9 +4,11 @@ import Bun from "bun";
 const build = await Bun.build({
   entrypoints: ["./index.html"],
   outdir: "./build",
-  splitting: true,
+  splitting: false,
   minify: true,
-  sourcemap: "external"
+  sourcemap: "none",
+  compile: true,
+  target: "browser"
 });
 
 if (!build.success) {

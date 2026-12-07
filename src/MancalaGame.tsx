@@ -1,15 +1,15 @@
-import useGameEngine, { player2Mancala, player1Mancala } from '@/hooks/useGameEngine';
-import StartupScreen from '@/components/StartupScreen';
-import GameBoard from '@/components/GameBoard';
+import useGameEngine, { player2Mancala, player1Mancala } from "@/hooks/useGameEngine";
+import StartupScreen from "@/components/StartupScreen";
+import GameBoard from "@/components/GameBoard";
 // @ts-ignore
-import './MancalaGame.css';
+import "./MancalaGame.css";
 
 const RULES = [
-  '12 casas começam com 4 sementes; cada Mancala inicia com 0.',
-  'Clique em uma casa do seu lado para semear anti-horário.',
-  'Pule o Mancala do adversário enquanto distribui sementes.',
-  'Se a última semente cair em uma casa vazia do seu lado e a oposta tiver sementes, capture ambas.',
-  'O jogo termina quando um lado fica sem sementes e o outro coleta o restante.',
+  "12 casas começam com 4 sementes; cada Mancala inicia com 0.",
+  "Clique em uma casa do seu lado para semear anti-horário.",
+  "Pule o Mancala do adversário enquanto distribui sementes.",
+  "Se a última semente cair em uma casa vazia do seu lado e a oposta tiver sementes, capture ambas.",
+  "O jogo termina quando um lado fica sem sementes e o outro coleta o restante.",
 ];
 
 export default function MancalaGame() {
@@ -61,7 +61,7 @@ export default function MancalaGame() {
     const opponentPlayer = currentPlayer == 1 ? 2 : 1;
     const selectedPitLabel = currentPlayer == 1 ? `P1-${index + 1}` : `P2-${index - 6}`;
     let moveMessage = [`${currentPlayerName} semeou ${board[index]} sementes de ${selectedPitLabel}.`];
-    // let captureMessage = '';
+    // let captureMessage = "";
 
     // Captura: se a última semente cair em uma casa vazia do jogador atual e houver sementes na casa oposta,
     // leva a semente depositada mais todas as sementes da casa oposta.
@@ -98,7 +98,7 @@ export default function MancalaGame() {
 
   const showHelp = () => {
     setInfoMessage(
-      'Dica: clique em uma cavidade do seu lado para semear as sementes. Capture quando a última cair em uma casa vazia do seu lado.'
+      "Dica: clique em uma cavidade do seu lado para semear as sementes. Capture quando a última cair em uma casa vazia do seu lado."
     );
   };
 

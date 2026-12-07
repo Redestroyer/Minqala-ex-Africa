@@ -1,15 +1,17 @@
-import { useRef, useState, type ReactNode } from 'react';
-import MancalaGame from './MancalaGame';
-import OwareGame from './Oware'; 
+import { type ComponentChildren } from "preact";
+import { useRef, useState } from "preact/hooks";
+
+import MancalaGame from "./MancalaGame";
+import OwareGame from "./Oware"; 
 // @ts-ignore
-import './App.css';
+import "./App.css";
 
 enum Game {
   Mancala = "mancala",
   Oware = "oware"
 };
 
-export function About(): ReactNode {
+export function About() {
   const dialog = useRef<HTMLDialogElement>(undefined!);
   function showAbout() {
     dialog.current.showModal();
@@ -49,7 +51,7 @@ export function About(): ReactNode {
 export interface OptionsProps {
   games: GameOptions[]
 }
-export function Options({ games }: OptionsProps): ReactNode {
+export function Options({ games }: OptionsProps) {
   return (
     <div className="menu-options">
       {games.map(({ title, region, description, cta, className, onClick }) => (
@@ -65,10 +67,10 @@ export function Options({ games }: OptionsProps): ReactNode {
 }
 
 export interface GameOptions {
-  title: ReactNode;
-  region: ReactNode;
-  description: ReactNode;
-  cta: ReactNode;
+  title: ComponentChildren;
+  region: ComponentChildren;
+  description: ComponentChildren;
+  cta: ComponentChildren;
   className: string;
   onClick(): void;
 }
@@ -76,7 +78,7 @@ export interface GameOptions {
 export type MenuProps = {
   games: GameOptions[];
 };
-export function Menu({ games }: MenuProps): ReactNode {
+export function Menu({ games }: MenuProps) {
   return (
     <div className="menu-container">
       <div className="menu-header">
@@ -101,17 +103,17 @@ export function Menu({ games }: MenuProps): ReactNode {
   );
 }
 
-export type GameViews = Record<Game, ReactNode | (() => ReactNode)>;
+export type GameViews = Record<Game, ComponentChildren | (() => ComponentChildren)>;
 export interface GameViewOptions {
   games: GameViews;
   selectedGame: Game
 }
-export function GameView({ games, selectedGame }: GameViewOptions): ReactNode {
+export function GameView({ games, selectedGame }: GameViewOptions) {
   const game = games[selectedGame];
   return typeof game == "function" ? game() : game;
 }
 
-export default function App(): ReactNode {
+export default function App() {
   const [activeGame, setActiveGame] = useState<Game | null>(null);
   const setMancala = () => setActiveGame(Game.Mancala);
   const setOware = () => setActiveGame(Game.Oware);

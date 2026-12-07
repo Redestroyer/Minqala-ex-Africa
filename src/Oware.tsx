@@ -1,20 +1,20 @@
-import { useEffect } from 'react';
-import useGameEngine, { player1Pits, player2Pits, type BoardState, type PlayerIndex } from '@/hooks/useGameEngine';
-import StartupScreen from '@/components/StartupScreen';
-import GameBoard from '@/components/GameBoard';
+import { useEffect } from "preact/hooks";
+import useGameEngine, { player1Pits, player2Pits, type BoardState, type PlayerIndex } from "@/hooks/useGameEngine";
+import StartupScreen from "@/components/StartupScreen";
+import GameBoard from "@/components/GameBoard";
 // @ts-ignore
-import './MancalaGame.css';
+import "./MancalaGame.css";
 
 const RULES = [
-  '12 casas começam com 4 sementes; cada Armazém inicia com 0.',
-  'Clique em uma casa do seu lado para semear anti-horário.',
-  'Pule AMBOS os Armazéns enquanto distribui sementes — sementes só entram por capturas.',
-  'Se uma casa tiver 12+ sementes (volta completa), a própria casa de origem é pulada.',
-  'Capture quando a última semente cair em casa adversária deixando-a com 2 ou 3 sementes.',
-  'Você também captura casas anteriores se tiverem 2 ou 3 sementes (efeito cascata).',
-  'Grand Slam proibido: capturas que deixariam o adversário sem nenhuma semente são anuladas.',
-  'Se o adversário não tiver sementes, você é obrigado a alimentá-lo (se possível).',
-  'Vitória imediata com 25 sementes (maioria absoluta das 48 sementes do jogo).',
+  "12 casas começam com 4 sementes; cada Armazém inicia com 0.",
+  "Clique em uma casa do seu lado para semear anti-horário.",
+  "Pule AMBOS os Armazéns enquanto distribui sementes — sementes só entram por capturas.",
+  "Se uma casa tiver 12+ sementes (volta completa), a própria casa de origem é pulada.",
+  "Capture quando a última semente cair em casa adversária deixando-a com 2 ou 3 sementes.",
+  "Você também captura casas anteriores se tiverem 2 ou 3 sementes (efeito cascata).",
+  "Grand Slam proibido: capturas que deixariam o adversário sem nenhuma semente são anuladas.",
+  "Se o adversário não tiver sementes, você é obrigado a alimentá-lo (se possível).",
+  "Vitória imediata com 25 sementes (maioria absoluta das 48 sementes do jogo).",
 ];
 
 // ---------------------------------------------------------------------------
@@ -198,7 +198,7 @@ const OwareGame = () => {
     const { nextBoard: _nextBoard, grandSlamCancelled, capturedTotal } = executeOwareCapture(nextBoard, lastIndex, currentPlayer);
     nextBoard = _nextBoard;
     if (grandSlamCancelled) {
-      moveMessage.push('Captura anulada! No Oware é proibido capturar todas as sementes do adversário (Grand Slam). As sementes permanecem no tabuleiro.');
+      moveMessage.push("Captura anulada! No Oware é proibido capturar todas as sementes do adversário (Grand Slam). As sementes permanecem no tabuleiro.");
     } else if (capturedTotal > 0) {
       nextBoard[ownMancala]! += capturedTotal;
       moveMessage.push(`Grande jogada! Captura em cascata rendeu ${capturedTotal} sementes para o armazém de ${currentPlayerName}.`);
@@ -218,7 +218,7 @@ const OwareGame = () => {
 
   const showHelp = () => {
     setInfoMessage(
-      'Oware: Semeie pulando os dois armazéns e a casa de origem (12+ sementes). Capture se a última semente cair no lado adversário e deixar 2 ou 3 sementes (efeito cascata). Se a captura for zerar o adversário (Grand Slam), ela é anulada. Se o adversário estiver sem sementes, alimente-o.'
+      "Oware: Semeie pulando os dois armazéns e a casa de origem (12+ sementes). Capture se a última semente cair no lado adversário e deixar 2 ou 3 sementes (efeito cascata). Se a captura for zerar o adversário (Grand Slam), ela é anulada. Se o adversário estiver sem sementes, alimente-o."
     );
   };
 

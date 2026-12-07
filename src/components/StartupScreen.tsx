@@ -1,4 +1,5 @@
-import type { SubmitEvent } from "react";
+import type { TargetedSubmitEvent } from "preact";
+
 import type { PlayerIndex } from "@/hooks/useGameEngine";
 
 export type StartupScreenProps = {
@@ -23,7 +24,7 @@ export default function StartupScreen({
   const p1Id = `${idPrefix}-player1`;
   const p2Id = `${idPrefix}-player2`;
 
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(e: TargetedSubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     startGame();
   }
@@ -41,7 +42,7 @@ export default function StartupScreen({
             type="text"
             value={playerInputs.player1}
             placeholder="Jogador 1"
-            onChange={(e) => handleInputChange('player1', e.target.value)}
+            onInput={(e) => handleInputChange("player1", e.currentTarget.value)}
           />
         </div>
         <div className="input-group">
@@ -51,7 +52,7 @@ export default function StartupScreen({
             type="text"
             value={playerInputs.player2}
             placeholder="Jogador 2"
-            onChange={(e) => handleInputChange('player2', e.target.value)}
+            onInput={(e) => handleInputChange("player2", e.currentTarget.value)}
           />
         </div>
 

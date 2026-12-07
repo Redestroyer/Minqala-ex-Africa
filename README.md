@@ -1,6 +1,6 @@
 # 🎮 Mancala Game — Kalah & Oware
 
-Um jogo de Mancala com duas variantes clássicas, implementado em React com design moderno e tema dark, inspirado na sabedoria africana sobre semeadura e colheita.
+Um jogo de Mancala com duas variantes clássicas, implementado em [Preact](https://preactjs.com) com design moderno e tema dark, inspirado na sabedoria africana sobre semeadura e colheita.
 
 > "De origem africana e com ricas variações, o Mancala nos ensina que a vida é um fascinante exercício de semeadura. Mais do que um jogo, é uma lição sobre como cultivar e distribuir nossos recursos e essência para que, ao final do ciclo, possamos colher os melhores frutos."
 
@@ -10,14 +10,13 @@ Um jogo de Mancala com duas variantes clássicas, implementado em React com desi
 
 Antes de começar, você precisa ter instalado em sua máquina:
 
-- **Node.js** (versão 18 ou superior)
-- **npm** (geralmente vem com o Node.js)
+- [**Bun**](https://bun.sh) (versão 1.4.5 ou superior)
+
 
 ### Verificando as versões instaladas:
 
 ```bash
-node --version
-npm --version
+bun --version
 ```
 
 ---
@@ -27,49 +26,51 @@ npm --version
 ### 1. Clone o repositório
 
 ```bash
-git clone <url-do-repositorio>
-cd Kanay_Oware
+git clone https://github.com/Redestroyer/Minqala-ex-Africa.git
+cd Minqala-ex-Africa
 ```
 
 ### 2. Instale as dependências
 
 ```bash
-npm install
+bun install
 ```
 
 ### 3. Execute o projeto em modo desenvolvimento
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 O servidor de desenvolvimento será iniciado e você verá algo como:
 
 ```
-VITE v5.x.x  ready in XXX ms
+$ bun run --watch --check index.html
+ DEV  Bun vX.X.X ready in XXX ms
 
-➜  Local:   http://localhost:5173/
-➜  Network: use --host to expose
+➜ http://localhost:3000/
+
+Press h + Enter to show shortcuts
 ```
 
 ### 4. Abra no navegador
 
-Acesse `http://localhost:5173/` para jogar!
+Acesse `http://localhost:3000/` para jogar!
 
 ---
 
 ## 🏗️ Build para Produção
 
 ```bash
-npm run build
+bun run build
 ```
 
-Os arquivos otimizados serão gerados na pasta `dist/`.
+Os arquivos otimizados serão gerados na pasta `build/`.
 
 ### Visualizar o build localmente:
 
 ```bash
-npm run preview
+bun run preview
 ```
 
 ---
@@ -144,10 +145,10 @@ Este projeto oferece duas variantes clássicas do Mancala, cada uma com suas pr�
 
 | Tecnologia | Versão | Função |
 |---|---|---|
-| **React** | 18.x | Framework de interface |
+| **Preact** | 11.x | Framework de interface mais leve do que React |
 | **Vite** | 5.x | Build tool e servidor de desenvolvimento |
-| **CSS3 Vanilla** | — | Estilização com design tokens, Grid e Flexbox |
-| **JavaScript ES6+** | — | Lógica de jogo com hooks customizados |
+| **CSS Vanilla** | — | Estilização com design tokens, Grid e Flexbox |
+| **JavaScript ESNext** | — | Lógica de jogo com hooks customizados |
 | **Google Fonts** | — | Tipografia (Inter + Josefin Sans) |
 
 ### Recursos Visuais:

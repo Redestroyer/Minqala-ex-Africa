@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "preact/hooks";
 
 export type BoardState = number[];
 export type PlayerIndex = 1 | 2;
@@ -19,14 +19,14 @@ export type UseGameEngineOptions = {
   initialInfoMessage?: string;
   startingPlayer?: PlayerIndex
 };
-export default function useGameEngine({ initialInfoMessage = 'Insira os nomes e comece a partida.', startingPlayer }: UseGameEngineOptions) {
+export default function useGameEngine({ initialInfoMessage = "Insira os nomes e comece a partida.", startingPlayer }: UseGameEngineOptions) {
   const [board, setBoard] = useState<BoardState>(INITIAL_BOARD);
   const [currentPlayer, setCurrentPlayer] = useState<PlayerIndex>(() => startingPlayer ?? (Math.random() < 0.5 ? 1 : 2));
   const [gameOver, setGameOver] = useState(false);
   const [winner, setWinner] = useState<null | PlayerIndex | "draw">(null);
   const [started, setStarted] = useState(false);
-  const [playerNames, setPlayerNames] = useState({ player1: 'Jogador 1', player2: 'Jogador 2' });
-  const [playerInputs, setPlayerInputs] = useState({ player1: '', player2: '' });
+  const [playerNames, setPlayerNames] = useState({ player1: "Jogador 1", player2: "Jogador 2" });
+  const [playerInputs, setPlayerInputs] = useState({ player1: "", player2: "" });
   const [infoMessage, setInfoMessage] = useState(initialInfoMessage);
   const [lastMove, setLastMove] = useState<MoveInfo>({ index: null, capture: false, extraTurn: false });
 
@@ -68,7 +68,7 @@ export default function useGameEngine({ initialInfoMessage = 'Insira os nomes e 
   function determineWinner(boardState: BoardState): PlayerIndex | "draw" {
     if (boardState[player1Mancala]! > boardState[player2Mancala]!) return 1;
     if (boardState[player2Mancala]! > boardState[player1Mancala]!) return 2;
-    return 'draw';
+    return "draw";
   };
 
   function checkEndGame(boardState: BoardState, options: { winThreshold?: number } = {}) {
@@ -93,8 +93,8 @@ export default function useGameEngine({ initialInfoMessage = 'Insira os nomes e 
       }
       if (boardState[player1Mancala] === 24 && boardState[player2Mancala] === 24) {
         setGameOver(true);
-        setWinner('draw');
-        setInfoMessage('Empate! Ambos os jogadores atingiram 24 sementes.');
+        setWinner("draw");
+        setInfoMessage("Empate! Ambos os jogadores atingiram 24 sementes.");
         return true;
       }
     }
@@ -108,8 +108,8 @@ export default function useGameEngine({ initialInfoMessage = 'Insira os nomes e 
       setWinner(finalWinner);
       setBoard(collectedBoard);
       const finalText =
-        finalWinner === 'draw'
-          ? 'Empate!'
+        finalWinner === "draw"
+          ? "Empate!"
           : `${playerNames[`player${finalWinner}`]} venceu.`;
       setInfoMessage(
         `${finalText} Pontuação final — ${playerNames.player1}: ${collectedBoard[player1Mancala]}, ${playerNames.player2}: ${collectedBoard[player2Mancala]}.`
@@ -126,7 +126,7 @@ export default function useGameEngine({ initialInfoMessage = 'Insira os nomes e 
     setGameOver(false);
     setWinner(null);
     setLastMove({ index: null, capture: false, extraTurn: false });
-    setInfoMessage('Partida reiniciada. Boa sorte!');
+    setInfoMessage("Partida reiniciada. Boa sorte!");
   }
 
   function goToStart() {
@@ -146,8 +146,8 @@ export default function useGameEngine({ initialInfoMessage = 'Insira os nomes e 
 
   function startGame() {
     const names = {
-      player1: playerInputs.player1.trim() || 'Jogador 1',
-      player2: playerInputs.player2.trim() || 'Jogador 2',
+      player1: playerInputs.player1.trim() || "Jogador 1",
+      player2: playerInputs.player2.trim() || "Jogador 2",
     };
     const firstPlayer = Math.random() < 0.5 ? 1 : 2;
     setPlayerNames(names);
@@ -158,10 +158,10 @@ export default function useGameEngine({ initialInfoMessage = 'Insira os nomes e 
 
   function gameStatus() {
     if (!started) {
-      return 'Preparando partida...';
+      return "Preparando partida...";
     }
     if (gameOver && winner) {
-      if (winner === 'draw') return 'Empate!';
+      if (winner === "draw") return "Empate!";
       return `Fim de jogo: vencedor é ${playerNames[`player${winner}`]}`;
     }
     return `Vez de: ${currentPlayerName}`;

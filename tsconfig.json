@@ -11,7 +11,7 @@
     "module": "esnext",
     "target": "esnext",
     "lib": ["esnext", "dom"],
-    "types": ["bun", "react", "react-dom"],
+    "types": ["bun", "preact"],
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
@@ -28,6 +28,7 @@
     // Recommended Options
     "strict": true,
     "jsx": "react-jsx",
+    "jsxImportSource": "preact",
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
@@ -35,7 +36,9 @@
     "skipLibCheck": true,
 
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // "react": ["./node_modules/preact/compat/"],
+      // "react-dom": ["./node_modules/preact/compat/"]
     },
   },
   "include": ["src/**/*"]

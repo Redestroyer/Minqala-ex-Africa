@@ -1,20 +1,20 @@
-import { describe, it, expect } from 'bun:test';
+import { describe, it, expect } from "bun:test";
 import {
   INITIAL_BOARD,
   player1Pits,
   player2Pits,
   player1Mancala,
   player2Mancala,
-} from '@/hooks/useGameEngine';
-import { simulateSowing, wouldFeedOpponent, executeOwareCapture } from '@/Oware';
+} from "@/hooks/useGameEngine";
+import { simulateSowing, wouldFeedOpponent, executeOwareCapture } from "@/Oware";
 
-describe('useGameEngine Constants & Setup', () => {
-  it('inicializa o tabuleiro com 4 sementes por casa e 0 nos armazéns', () => {
+describe("useGameEngine Constants & Setup", () => {
+  it("inicializa o tabuleiro com 4 sementes por casa e 0 nos armazéns", () => {
     expect(INITIAL_BOARD).toEqual([4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0]);
     expect(INITIAL_BOARD.reduce((a, b) => a + b, 0)).toBe(48);
   });
 
-  it('define corretamente as casas dos jogadores e os mancalas', () => {
+  it("define corretamente as casas dos jogadores e os mancalas", () => {
     expect(player1Pits).toEqual([0, 1, 2, 3, 4, 5]);
     expect(player2Pits).toEqual([7, 8, 9, 10, 11, 12]);
     expect(player1Mancala).toBe(6);
@@ -22,8 +22,8 @@ describe('useGameEngine Constants & Setup', () => {
   });
 });
 
-describe('Oware — Semeadura e Regras de 12+ Sementes', () => {
-  it('semeia corretamente pulando ambos os armazéns (índices 6 e 13)', () => {
+describe("Oware — Semeadura e Regras de 12+ Sementes", () => {
+  it("semeia corretamente pulando ambos os armazéns (índices 6 e 13)", () => {
     const board = Array<number>(14).fill(0);
     board[5] = 4;
 
@@ -37,7 +37,7 @@ describe('Oware — Semeadura e Regras de 12+ Sementes', () => {
     expect(result[13]).toBe(0);
   });
 
-  it('pula a casa de origem ao semear 12 ou mais sementes (volta completa)', () => {
+  it("pula a casa de origem ao semear 12 ou mais sementes (volta completa)", () => {
     const board = Array(14).fill(0);
     board[0] = 12;
 
@@ -56,8 +56,8 @@ describe('Oware — Semeadura e Regras de 12+ Sementes', () => {
   });
 });
 
-describe('Oware — Regra de Alimentação (Feed Rule)', () => {
-  it('identifica corretamente jogada que alimenta o adversário quando ele está sem sementes', () => {
+describe("Oware — Regra de Alimentação (Feed Rule)", () => {
+  it("identifica corretamente jogada que alimenta o adversário quando ele está sem sementes", () => {
     const board = Array(14).fill(0);
     board[5] = 2;
     board[0] = 1;
@@ -67,8 +67,8 @@ describe('Oware — Regra de Alimentação (Feed Rule)', () => {
   });
 });
 
-describe('Oware — Lógica de Captura e Grand Slam', () => {
-  it('executa captura normal e em cascata (2 ou 3 sementes em casas adversárias)', () => {
+describe("Oware — Lógica de Captura e Grand Slam", () => {
+  it("executa captura normal e em cascata (2 ou 3 sementes em casas adversárias)", () => {
     const board = Array(14).fill(0);
     board[7] = 2;
     board[8] = 3;
@@ -84,7 +84,7 @@ describe('Oware — Lógica de Captura e Grand Slam', () => {
     expect(nextBoard[10]).toBe(4);
   });
 
-  it('anula a captura se for Grand Slam (deixaria todas as casas do adversário com 0)', () => {
+  it("anula a captura se for Grand Slam (deixaria todas as casas do adversário com 0)", () => {
     const board = Array(14).fill(0);
     board[7] = 2;
     board[8] = 2;
@@ -98,8 +98,8 @@ describe('Oware — Lógica de Captura e Grand Slam', () => {
   });
 });
 
-describe('Kalah — Regras de Captura e Mancalas', () => {
-  it('distribui sementes pulando o Mancala adversário', () => {
+describe("Kalah — Regras de Captura e Mancalas", () => {
+  it("distribui sementes pulando o Mancala adversário", () => {
     const board = [...INITIAL_BOARD];
     let stones = board[5]!;
     board[5] = 0;
@@ -116,7 +116,7 @@ describe('Kalah — Regras de Captura e Mancalas', () => {
     expect(board[player2Mancala]).toBe(0);
   });
 
-  it('captura sementes da casa oposta quando cai em casa vazia própria', () => {
+  it("captura sementes da casa oposta quando cai em casa vazia própria", () => {
     const board = Array(14).fill(0);
     board[2] = 1;
     const oppositeIndex = 12 - 2;

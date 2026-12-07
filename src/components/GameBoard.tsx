@@ -1,5 +1,6 @@
-import { player1Pits, player2Pits, player1Mancala, player2Mancala, type BoardState, type PlayerIndex, type MoveInfo } from '@/hooks/useGameEngine';
-import type { ReactNode } from 'react';
+import type { ComponentChildren } from "preact";
+
+import { player1Pits, player2Pits, player1Mancala, player2Mancala, type BoardState, type PlayerIndex, type MoveInfo } from "@/hooks/useGameEngine";
 
 export type GameBoardProps = {
   board: BoardState;
@@ -14,7 +15,7 @@ export type GameBoardProps = {
   showHelp(): void;
   goToStart(): void;
   resetGame(): void
-  resetLabel: ReactNode;
+  resetLabel: ComponentChildren;
   validPitsSet?: Set<number> | null;
 };
 export default function GameBoard({
@@ -30,7 +31,7 @@ export default function GameBoard({
   showHelp,
   goToStart,
   resetGame,
-  resetLabel = 'Reiniciar jogo',
+  resetLabel = "Reiniciar jogo",
   // validPitsSet: Set opcional — quando fornecido, restringe quais casas do jogador atual são clicáveis.
   // Usado pelo Oware para impor a regra de alimentação obrigatória.
   validPitsSet,
@@ -68,7 +69,7 @@ export default function GameBoard({
                 return (
                   <button
                     key={index}
-                    className={`pit ${disabled ? 'pit-disabled' : ''} ${isLast ? 'pit-last-move' : ''}`}
+                    className={`pit ${disabled ? "pit-disabled" : ""} ${isLast ? "pit-last-move" : ""}`}
                     onClick={() => handlePitClick(index)}
                     disabled={disabled}
                     aria-label={`Cavidade do Jogador 2, casa ${index - 6}, ${board[index]} sementes`}
@@ -92,7 +93,7 @@ export default function GameBoard({
                 return (
                   <button
                     key={index}
-                    className={`pit ${disabled ? 'pit-disabled' : ''} ${isLast ? 'pit-last-move' : ''}`}
+                    className={`pit ${disabled ? "pit-disabled" : ""} ${isLast ? "pit-last-move" : ""}`}
                     onClick={() => handlePitClick(index)}
                     disabled={disabled}
                     aria-label={`Cavidade do Jogador 1, casa ${index + 1}, ${board[index]} sementes`}
