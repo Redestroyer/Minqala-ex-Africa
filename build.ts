@@ -1,6 +1,8 @@
 #!/usr/bin/env bun
 import Bun from "bun";
 
+import { svgr } from "bun-plugin-svgr";
+
 const build = await Bun.build({
   entrypoints: ["./index.html"],
   outdir: "./build",
@@ -8,7 +10,8 @@ const build = await Bun.build({
   minify: true,
   sourcemap: "none",
   compile: true,
-  target: "browser"
+  target: "browser",
+  plugins: [svgr()]
 });
 
 if (!build.success) {

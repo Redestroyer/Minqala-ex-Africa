@@ -1,4 +1,5 @@
-import useGameEngine, { player2Mancala, player1Mancala } from "@/hooks/useGameEngine";
+import useGameEngine from "@/hooks/useGameEngine";
+import { player2Mancala, player1Mancala } from "@/lib/GameEngine";
 import StartupScreen from "@/components/StartupScreen";
 import GameBoard from "@/components/GameBoard";
 // @ts-ignore
@@ -25,7 +26,7 @@ export default function MancalaGame() {
     infoMessage,
     setInfoMessage,
     lastMove,
-    setLastMove,
+    pushMove,
     currentPlayerName,
     isOwnPit,
     getMancalaForPlayer,
@@ -89,8 +90,8 @@ export default function MancalaGame() {
     }
 
     setBoard(nextBoard);
-    setLastMove({ index: lastIndex, capture: isCaptureMove, extraTurn: hadExtraTurn });
-    if (!checkEndGame(nextBoard)) {
+    pushMove({ index: lastIndex, capture: isCaptureMove, extraTurn: hadExtraTurn });
+    if (!checkEndGame()) {
       setCurrentPlayer(nextPlayer);
       setInfoMessage(moveMessage.join(" "));
     }

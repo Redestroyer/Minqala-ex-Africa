@@ -1,5 +1,6 @@
 import { useEffect } from "preact/hooks";
-import useGameEngine, { player1Pits, player2Pits, type BoardState, type PlayerIndex } from "@/hooks/useGameEngine";
+import useGameEngine from "@/hooks/useGameEngine";
+import { player1Pits, player2Pits, type BoardState, type PlayerIndex } from "@/lib/GameEngine";
 import StartupScreen from "@/components/StartupScreen";
 import GameBoard from "@/components/GameBoard";
 // @ts-ignore
@@ -105,7 +106,7 @@ const OwareGame = () => {
     infoMessage,
     setInfoMessage,
     lastMove,
-    setLastMove,
+    pushMove,
     currentPlayerName,
     isOwnPit,
     getMancalaForPlayer,
@@ -160,7 +161,7 @@ const OwareGame = () => {
 
     if (!canFeed) {
       // Não há alimentação possível: o jogador atual coleta suas sementes e o jogo encerra.
-      checkEndGame(board, { winThreshold: 25 });
+      checkEndGame(25);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPlayer, started]);
@@ -209,8 +210,8 @@ const OwareGame = () => {
     moveMessage.push(`Próximo jogador: ${playerNames[`player${nextPlayer}`]}.`);
 
     setBoard(nextBoard);
-    setLastMove({ index: lastIndex, capture: capturedTotal > 0, extraTurn: false });
-    if (!checkEndGame(nextBoard, { winThreshold: 25 })) {
+    pushMove({ index: lastIndex, capture: capturedTotal > 0, extraTurn: false });
+    if (!checkEndGame(25)) {
       setCurrentPlayer(nextPlayer);
       setInfoMessage(moveMessage.join(" "));
     }

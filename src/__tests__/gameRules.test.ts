@@ -5,7 +5,7 @@ import {
   player2Pits,
   player1Mancala,
   player2Mancala,
-} from "@/hooks/useGameEngine";
+} from "@/lib/GameEngine";
 import { simulateSowing, wouldFeedOpponent, executeOwareCapture } from "@/Oware";
 
 describe("useGameEngine Constants & Setup", () => {
@@ -28,13 +28,14 @@ describe("Oware — Semeadura e Regras de 12+ Sementes", () => {
     board[5] = 4;
 
     const result = simulateSowing(board, 5);
-    expect(result[5]).toBe(0);
-    expect(result[6]).toBe(0);
-    expect(result[7]).toBe(1);
-    expect(result[8]).toBe(1);
-    expect(result[9]).toBe(1);
-    expect(result[10]).toBe(1);
-    expect(result[13]).toBe(0);
+    // expect(result[5]).toBe(0);
+    // expect(result[6]).toBe(0);
+    // expect(result[7]).toBe(1);
+    // expect(result[8]).toBe(1);
+    // expect(result[9]).toBe(1);
+    // expect(result[10]).toBe(1);
+    // expect(result[13]).toBe(0);
+    expect([5, 6, 7, 8, 9, 10, 13].map(i => result[i]!)).toEqual([0, 0, 1, 1, 1, 1, 0])
   });
 
   it("pula a casa de origem ao semear 12 ou mais sementes (volta completa)", () => {
@@ -43,9 +44,10 @@ describe("Oware — Semeadura e Regras de 12+ Sementes", () => {
 
     const result = simulateSowing(board, 0);
 
-    expect(result[0]).toBe(0);
-    expect(result[6]).toBe(0);
-    expect(result[13]).toBe(0);
+    // expect(result[0]).toBe(0);
+    // expect(result[6]).toBe(0);
+    // expect(result[13]).toBe(0);
+    expect([0, 6, 13].map(i => result[i]!)).toEqual([0, 0, 0]);
 
     const playablePits = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12];
     const totalDistributed = playablePits.reduce((sum, i) => sum + result[i]!, 0);
@@ -79,9 +81,10 @@ describe("Oware — Lógica de Captura e Grand Slam", () => {
 
     expect(grandSlamCancelled).toBe(false);
     expect(capturedTotal).toBe(5);
-    expect(nextBoard[8]).toBe(0);
-    expect(nextBoard[7]).toBe(0);
-    expect(nextBoard[10]).toBe(4);
+    // expect(nextBoard[8]).toBe(0);
+    // expect(nextBoard[7]).toBe(0);
+    // expect(nextBoard[10]).toBe(4);
+    expect([7, 8, 10].map(i => nextBoard[i]!)).toEqual([0, 0, 4]);
   });
 
   it("anula a captura se for Grand Slam (deixaria todas as casas do adversário com 0)", () => {
@@ -93,8 +96,9 @@ describe("Oware — Lógica de Captura e Grand Slam", () => {
 
     expect(grandSlamCancelled).toBe(true);
     expect(capturedTotal).toBe(0);
-    expect(nextBoard[7]).toBe(2);
-    expect(nextBoard[8]).toBe(2);
+    // expect(nextBoard[7]).toBe(2);
+    // expect(nextBoard[8]).toBe(2);
+    expect([7, 8].map(i => nextBoard[i]!)).toEqual([2, 2]);
   });
 });
 

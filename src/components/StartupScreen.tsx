@@ -1,6 +1,6 @@
-import type { TargetedSubmitEvent } from "preact";
+import type { RenderableProps, TargetedInputEvent, TargetedSubmitEvent } from "preact";
 
-import type { PlayerIndex } from "@/hooks/useGameEngine";
+import type { PlayerIndex } from "@/lib/GameEngine";
 
 export type StartupScreenProps = {
   title: string;
@@ -10,6 +10,35 @@ export type StartupScreenProps = {
   handleInputChange: (field: `player${PlayerIndex}`, value: string) => void;
   startGame: () => void;
   idPrefix: string
+};
+
+function InputGroup({
+  children,
+  player,
+  playerInputs,
+  handleInputChange,
+  idPrefix,
+  ...props
+}: RenderableProps<
+  Pick<StartupScreenProps, "playerInputs" | "handleInputChange" | "idPrefix"> & { player: PlayerIndex },
+  HTMLDivElement
+>) {
+  const id = `${idPrefix}-player${player}`;
+  function onInput({ currentTarget: { value } }: TargetedInputEvent<HTMLInputElement>) {
+    handleInputChange(`player${player}`, value);
+  }
+  return (
+    <div className="input-group" {...props}>
+      <label for={id}>{children}</label>
+      <input
+        type="text"
+        id={id}
+        value={playerInputs[`player${player}`]}
+        placeholder={`Jogador ${player}`}
+        onInput={onInput}
+      />
+    </div>
+  );
 }
 
 export default function StartupScreen({
@@ -21,9 +50,6 @@ export default function StartupScreen({
   startGame,
   idPrefix,
 }: StartupScreenProps) {
-  const p1Id = `${idPrefix}-player1`;
-  const p2Id = `${idPrefix}-player2`;
-
   function handleSubmit(e: TargetedSubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     startGame();
@@ -35,26 +61,22 @@ export default function StartupScreen({
         <h2>{title}</h2>
         <p className="subtitle">{subtitle}</p>
 
-        <div className="input-group">
-          <label htmlFor={p1Id}>Seu nome</label>
-          <input
-            id={p1Id}
-            type="text"
-            value={playerInputs.player1}
-            placeholder="Jogador 1"
-            onInput={(e) => handleInputChange("player1", e.currentTarget.value)}
-          />
-        </div>
-        <div className="input-group">
-          <label htmlFor={p2Id}>Nome do adversário</label>
-          <input
-            id={p2Id}
-            type="text"
-            value={playerInputs.player2}
-            placeholder="Jogador 2"
-            onInput={(e) => handleInputChange("player2", e.currentTarget.value)}
-          />
-        </div>
+        <InputGroup
+          player={1}
+          playerInputs={playerInputs}
+          handleInputChange={handleInputChange}
+          idPrefix={idPrefix}
+        >
+          Seu nome
+        </InputGroup>
+        <InputGroup
+          player={2}
+          playerInputs={playerInputs}
+          handleInputChange={handleInputChange}
+          idPrefix={idPrefix}
+        >
+          Nome do adversário
+        </InputGroup>
 
         <div className="rules-panel">
           <h3>Regras principais</h3>
