@@ -224,9 +224,9 @@ const OwareGame = () => {
   };
 
   return (
-    <div className="mancala-shell">
+    <div class="mancala-shell">
       <h1>Oware</h1>
-      <p className="subtitle">
+      <p class="subtitle">
         Nascido na África Ocidental, o Oware é um jogo focado em cálculo profundo. Não se depositam sementes nos armazéns durante a semeadura, apenas por meio de capturas estratégicas em grupos de dois ou três.
       </p>
 

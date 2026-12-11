@@ -28,12 +28,12 @@ function InputGroup({
     handleInputChange(`player${player}`, value);
   }
   return (
-    <div className="input-group" {...props}>
+    <div class="input-group" {...props}>
       <label for={id}>{children}</label>
       <input
         type="text"
         id={id}
-        value={playerInputs[`player${player}`]}
+        defaultValue={playerInputs[`player${player}`]}
         placeholder={`Jogador ${player}`}
         onInput={onInput}
       />
@@ -56,10 +56,10 @@ export default function StartupScreen({
   }
 
   return (
-    <div className="startup-screen">
-      <form className="startup-card" onSubmit={handleSubmit}>
+    <div class="startup-screen">
+      <form class="startup-card" onSubmit={handleSubmit}>
         <h2>{title}</h2>
-        <p className="subtitle">{subtitle}</p>
+        <p class="subtitle">{subtitle}</p>
 
         <InputGroup
           player={1}
@@ -78,16 +78,16 @@ export default function StartupScreen({
           Nome do adversário
         </InputGroup>
 
-        <div className="rules-panel">
+        <div class="rules-panel">
           <h3>Regras principais</h3>
-          <ul className="rules-list">
+          <ul class="rules-list">
             {rules.map((rule, idx) => (
               <li key={idx}>{rule}</li>
             ))}
           </ul>
         </div>
 
-        <button type="submit" className="start-button">
+        <button type="submit" class="start-button">
           Começar partida
         </button>
       </form>

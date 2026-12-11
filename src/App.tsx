@@ -20,14 +20,14 @@ export function About() {
     dialog.current.close();
   }
   return (
-    <div className="menu-footer">
+    <div class="menu-footer">
       <button 
         type="button"
-        className="about-button" 
+        class="about-button" 
         onClick={() => showAbout()}
       >ℹ Sobre o Mancala</button>
       
-      <dialog ref={dialog} closedby="closerequest" className="about-panel">
+      <dialog ref={dialog} closedby="closerequest" class="about-panel">
         <h3>A Herança do Mancala</h3>
         <p>
           Mancala é mais que um jogo. É uma tradição milenar que atravessa continentes, 
@@ -42,7 +42,7 @@ export function About() {
           Cada variação oferece uma perspectiva única sobre como pensamos, planejamos 
           e competimos com elegância e respeito.
         </p>
-        <button type="button" className="about-button" onClick={() => closeAbout()}>✕ Fechar</button>
+        <button type="button" class="about-button" onClick={() => closeAbout()}>✕ Fechar</button>
       </dialog>
     </div>
   )
@@ -53,13 +53,13 @@ export interface OptionsProps {
 }
 export function Options({ games }: OptionsProps) {
   return (
-    <div className="menu-options">
-      {games.map(({ title, region, description, cta, className, onClick }) => (
-        <button type="button" className={`menu-button ${className}`} onClick={onClick}>
-          <span className="btn-title" children={title} />
-          <small className="btn-region" children={region}/>
-          <p className="btn-description" children={description} />
-          <span className="btn-cta" children={cta} />
+    <div class="menu-options">
+      {games.map(({ title, region, description, cta, class: className, onClick }) => (
+        <button type="button" class={`menu-button ${className}`} onClick={onClick}>
+          <span class="btn-title" children={title} />
+          <small class="btn-region" children={region}/>
+          <p class="btn-description" children={description} />
+          <span class="btn-cta" children={cta} />
         </button>
       ))}
     </div>
@@ -71,7 +71,7 @@ export interface GameOptions {
   region: ComponentChildren;
   description: ComponentChildren;
   cta: ComponentChildren;
-  className: string;
+  class: string;
   onClick(): void;
 }
 
@@ -80,20 +80,20 @@ export type MenuProps = {
 };
 export function Menu({ games }: MenuProps) {
   return (
-    <div className="menu-container">
-      <div className="menu-header">
-        <h1 className="menu-title">Jogos de Mancala</h1>
-        <p className="menu-tagline">Uma jornada ancestral através de estratégia e sabedoria</p>
+    <div class="menu-container">
+      <div class="menu-header">
+        <h1 class="menu-title">Jogos de Mancala</h1>
+        <p class="menu-tagline">Uma jornada ancestral através de estratégia e sabedoria</p>
       </div>
 
-      <div className="menu-content">
-        <p className="menu-intro">
+      <div class="menu-content">
+        <p class="menu-intro">
           Bem-vindo ao fascinante mundo do Mancala, um dos jogos de tabuleiro mais antigos da humanidade. 
           Explore diferentes variações deste clássico africano e asiático, cada uma com suas próprias 
           estratégias e encantamentos.
         </p>
 
-        <div className="menu-divider" />
+        <div class="menu-divider" />
       
         <Options games={games} />
 
@@ -124,7 +124,7 @@ export default function App() {
       region: "Variante Ocidental",
       description: "Estratégia focada em turnos extras e capturas diretas. Perfeito para iniciantes que querem aprender os fundamentos.",
       cta: "Jogar Kalah →",
-      className: "kalah-btn",
+      class: "kalah-btn",
       onClick: setMancala
     },
     {
@@ -132,7 +132,7 @@ export default function App() {
       region: "Variante Africana Tradicional",
       description: "Captura em cascata com profundo cálculo estratégico. Desafie sua mente com jogadas complexas e antecipação.",
       cta: "Desafiar Oware →",
-      className: "oware-btn",
+      class: "oware-btn",
       onClick: setOware
     }
   ];
@@ -142,10 +142,10 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div class="app-shell">
       {!activeGame ? (<Menu games={games} />) : (
-        <div className="game-wrapper">
-          <button className="back-button" onClick={() => setActiveGame(null)}>
+        <div class="game-wrapper">
+          <button class="back-button" onClick={() => setActiveGame(null)}>
             ← Voltar ao Menu
           </button>
           

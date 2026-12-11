@@ -104,9 +104,9 @@ export default function MancalaGame() {
   };
 
   return (
-    <div className="mancala-shell">
+    <div class="mancala-shell">
       <h1>Kalah</h1>
-      <p className="subtitle">
+      <p class="subtitle">
         De origem africana e com ricas variações, o Mancala nos ensina que a vida é um fascinante exercício de semeadura.
         Mais do que um jogo, é uma lição sobre como cultivar e distribuir nossos recursos e essência para que, ao final do ciclo, possamos colher os melhores frutos.
       </p>
