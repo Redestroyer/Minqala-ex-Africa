@@ -1,5 +1,5 @@
 import { type ComponentChildren } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useId, useState } from "preact/hooks";
 
 import MancalaGame from "./MancalaGame";
 import OwareGame from "./Oware"; 
@@ -12,22 +12,17 @@ enum Game {
 };
 
 export function About() {
-  const dialog = useRef<HTMLDialogElement>(undefined!);
-  function showAbout() {
-    dialog.current.showModal();
-  }
-  function closeAbout() {
-    dialog.current.close();
-  }
+  const id = useId();
   return (
     <div class="menu-footer">
       <button 
         type="button"
-        class="about-button" 
-        onClick={() => showAbout()}
+        class="about-button"
+        command="show-modal"
+        commandFor={id}
       >ℹ Sobre o Mancala</button>
       
-      <dialog ref={dialog} closedby="closerequest" class="about-panel">
+      <dialog closedby="closerequest" class="about-panel" id={id}>
         <h3>A Herança do Mancala</h3>
         <p>
           Mancala é mais que um jogo. É uma tradição milenar que atravessa continentes, 
@@ -42,12 +37,25 @@ export function About() {
           Cada variação oferece uma perspectiva única sobre como pensamos, planejamos 
           e competimos com elegância e respeito.
         </p>
-        <button type="button" class="about-button" onClick={() => closeAbout()}>✕ Fechar</button>
+        <button
+          type="button"
+          class="about-button"
+          command="close"
+          commandFor={id}
+        >✕ Fechar</button>
       </dialog>
     </div>
   )
 }
 
+export interface GameOptions {
+  title: ComponentChildren;
+  region: ComponentChildren;
+  description: ComponentChildren;
+  cta: ComponentChildren;
+  class: string;
+  onClick(): void;
+}
 export interface OptionsProps {
   games: GameOptions[]
 }
@@ -66,27 +74,18 @@ export function Options({ games }: OptionsProps) {
   )
 }
 
-export interface GameOptions {
-  title: ComponentChildren;
-  region: ComponentChildren;
-  description: ComponentChildren;
-  cta: ComponentChildren;
-  class: string;
-  onClick(): void;
-}
-
 export type MenuProps = {
   games: GameOptions[];
 };
 export function Menu({ games }: MenuProps) {
   return (
     <div class="menu-container">
-      <div class="menu-header">
+      <header class="menu-header">
         <h1 class="menu-title">Jogos de Mancala</h1>
         <p class="menu-tagline">Uma jornada ancestral através de estratégia e sabedoria</p>
-      </div>
+      </header>
 
-      <div class="menu-content">
+      <main class="menu-content">
         <p class="menu-intro">
           Bem-vindo ao fascinante mundo do Mancala, um dos jogos de tabuleiro mais antigos da humanidade. 
           Explore diferentes variações deste clássico africano e asiático, cada uma com suas próprias 
@@ -96,9 +95,8 @@ export function Menu({ games }: MenuProps) {
         <div class="menu-divider" />
       
         <Options games={games} />
-
         <About />
-      </div>
+      </main>
     </div>
   );
 }
@@ -144,13 +142,13 @@ export default function App() {
   return (
     <div class="app-shell">
       {!activeGame ? (<Menu games={games} />) : (
-        <div class="game-wrapper">
+        <main class="game-wrapper">
           <button class="back-button" onClick={() => setActiveGame(null)}>
             ← Voltar ao Menu
           </button>
           
           <GameView selectedGame={activeGame} games={gameViews} />
-        </div>
+        </main>
       )}
     </div>
   );
