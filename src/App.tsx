@@ -3,7 +3,6 @@ import { useId, useState } from "preact/hooks";
 
 import MancalaGame from "./MancalaGame";
 import OwareGame from "./Oware"; 
-// @ts-ignore
 import "./App.css";
 
 enum Game {

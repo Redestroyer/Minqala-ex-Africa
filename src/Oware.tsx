@@ -3,7 +3,6 @@ import useGameEngine from "@/hooks/useGameEngine";
 import { player1Pits, player2Pits, type BoardState, type PlayerIndex } from "@/lib/GameEngine";
 import StartupScreen from "@/components/StartupScreen";
 import GameBoard from "@/components/GameBoard";
-// @ts-ignore
 import "./MancalaGame.css";
 
 const RULES = [

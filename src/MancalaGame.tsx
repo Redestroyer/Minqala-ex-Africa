@@ -2,7 +2,6 @@ import useGameEngine from "@/hooks/useGameEngine";
 import { player2Mancala, player1Mancala } from "@/lib/GameEngine";
 import StartupScreen from "@/components/StartupScreen";
 import GameBoard from "@/components/GameBoard";
-// @ts-ignore
 import "./MancalaGame.css";
 
 const RULES = [
