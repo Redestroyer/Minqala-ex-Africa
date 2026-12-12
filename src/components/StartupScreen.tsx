@@ -48,35 +48,22 @@ export default function StartupScreen({
   playerInputs,
   handleInputChange,
   startGame,
-  idPrefix,
+  idPrefix
 }: StartupScreenProps) {
   function handleSubmit(e: TargetedSubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     startGame();
   }
 
+  const inputProps = (player: PlayerIndex) => ({ player, playerInputs, handleInputChange, idPrefix });
   return (
     <div class="startup-screen">
       <form class="startup-card" onSubmit={handleSubmit}>
         <h2>{title}</h2>
         <p class="subtitle">{subtitle}</p>
 
-        <InputGroup
-          player={1}
-          playerInputs={playerInputs}
-          handleInputChange={handleInputChange}
-          idPrefix={idPrefix}
-        >
-          Seu nome
-        </InputGroup>
-        <InputGroup
-          player={2}
-          playerInputs={playerInputs}
-          handleInputChange={handleInputChange}
-          idPrefix={idPrefix}
-        >
-          Nome do adversário
-        </InputGroup>
+        <InputGroup {...inputProps(1)}>Seu nome</InputGroup>
+        <InputGroup {...inputProps(2)}>Nome do adversário</InputGroup>
 
         <div class="rules-panel">
           <h3>Regras principais</h3>
